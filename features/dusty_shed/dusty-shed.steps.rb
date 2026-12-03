@@ -1,5 +1,5 @@
 When('Adventer analyzes shed inventory') do
-  @analyzed = Adventer.analyze_shed(@input)
+  @analyzed = Adventer.analyze_shed(@file_input)
 end
 
 Then('the three most common ids are') do |table|
