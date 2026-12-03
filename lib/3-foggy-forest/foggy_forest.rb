@@ -4,6 +4,7 @@
 module Adventer
   class StatusBar
     def initialize(total, width)
+      printf("\n")
       @total = total
       @width = width
       @position = 1
@@ -21,45 +22,52 @@ module Adventer
   end
 
   def self.count_squares(map)
-    candidates = map_squares(map)
-    squares = candidates.filter_map { |c| c if c.fetch(:chars) == "####" }
-    squares.length
+    candidates = tree_squares(map)
+    candidates.count { |sq| sq[:chars] == '####' }
   end
 
-  def self.map_squares(map)
-    height = map.split.length
-    width = map.split.first.length # assumes the width is equal for all rows
-    
-    # initialize square array
-    squares = []
-    max_side = [height, width].max
-    pp max_side
-
-    # loop through all possible side lengths
-    status = StatusBar.new(max_side - 1,30)
+  def self.tree_squares(map)
     lines = map.split
-    max_side.downto(1) do |side_len|
+    tree_squares = []
+    candidates = all_squares(map)
+    status = StatusBar.new(candidates.length,50)
+
+    all_squares(map).map do |sq|
       status.tick
-      # loop through all possible side lengths for width
-      for x in 0..(width - (side_len)) do
-        for y in 0..(height - (side_len)) do
-          next unless lines[x][y] == '#'
 
+      next unless lines[sq.first[0]].chars[sq.first[1]] == '#'
+      chars = sq.map { |xpos,ypos| lines[xpos].chars[ypos] }.join
+
+      {
+        coords: sq,
+        chars: chars
+      }
+    end.compact
+  end
+
+  def self.all_squares(map)
+    y_max = map.split.length - 1
+    x_max = map.split.first.length - 1
+
+    max_offset = [y_max, x_max].max
+    status = StatusBar.new(max_offset,50)
+
+    lines = map.split
+    squares = []
+
+    max_offset.downto(1) do |offset| # loop through all possible side lengths
+      status.tick
+      y_stop = y_max - offset
+      x_stop = x_max - offset
+
+      (0..y_stop).each do |y|
+        (0..x_stop).each do |x|
           # build 4-char string of square sides from starting point and length
-          offset = side_len - 1
-          coords = [ [x,y], [x + offset,y], [x,y+offset], [x+offset,y+offset] ]
-          chars = coords.map { |xpos,ypos| lines[xpos].chars[ypos] }.join
-
-          squares << {
-            start: [x,y],
-            side_length: side_len,
-            chars: chars
-          }
+          squares << [ [x,y], [x + offset,y], [x,y+offset], [x+offset,y+offset] ]
         end
       end
     end
 
-    pp squares
     squares
   end
 end

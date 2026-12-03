@@ -1,2 +1,8 @@
-gem 'cucumber'
-gem 'rspec-expectations'
+source 'https://rubygems.org'
+
+group :development, :test do
+  gem 'cucumber'
+  gem 'rake'
+  gem 'rspec-expectations'
+  gem 'pry'
+end
