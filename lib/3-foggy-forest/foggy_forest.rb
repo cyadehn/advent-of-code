@@ -26,6 +26,28 @@ module Adventer
     candidates.count { |sq| sq[:chars] == '####' }
   end
 
+  def self.count_squares2(map)
+    trees = tree_coords(map)
+    trees.each_with_index do |tree, i|
+      # slice trees from i + 1
+      # ignore if x is to the left or y is to the right
+      # find operations between tree and tree 2's coordinates
+      # calculate third tree: ignore if not tree
+      # calculate fourth tree: ignore if not tree
+      # increment count
+    end
+  end
+
+  def self.tree_coords(map)
+    trees = []
+    0.upto(map.split.length - 1) do |y|
+      0.upto(map.split.first.length - 1) do |x|
+        trees << [x, y] if map.split[y].chars[x] == "#"
+      end
+    end
+    trees
+  end
+
   def self.tree_squares(map)
     lines = map.split
     tree_squares = []
@@ -33,7 +55,7 @@ module Adventer
     status = StatusBar.new(candidates.length,50)
 
     all_squares(map).map do |sq|
-      status.tick
+      status.tick unless defined?(Cucumber)
 
       next unless lines[sq.first[0]].chars[sq.first[1]] == '#'
       chars = sq.map { |xpos,ypos| lines[xpos].chars[ypos] }.join
@@ -56,7 +78,7 @@ module Adventer
     squares = []
 
     max_offset.downto(1) do |offset| # loop through all possible side lengths
-      status.tick
+      status.tick unless defined?(Cucumber)
       y_stop = y_max - offset
       x_stop = x_max - offset
 
